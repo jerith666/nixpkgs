@@ -13,6 +13,8 @@ if [ "$cb" == "home-alpha-i9" ]; then
     ub=origin/nixos-unstable;
 elif [ "$cb" == "work-laptop-t14s" ]; then
     ub=jerith666/home-alpha-i9;
+elif [ "$cb" == "work-laptop-x1" ]; then
+    ub=jerith666/home-alpha-i9;
 else
     echo "current branch $cb has no defined nixpkgs upstream";
     exit 1;
