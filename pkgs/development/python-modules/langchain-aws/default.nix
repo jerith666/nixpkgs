@@ -32,15 +32,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "langchain-aws";
-  version = "1.7.6";
+  version = "1.9.3";
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "langchain-ai";
     repo = "langchain-aws";
     tag = "langchain-aws==${finalAttrs.version}";
-    hash = "sha256-Lw23OAHSEqf7NAgzSzWqgsb8ZV7Ir1KR0lULIE7TYVU=";
+    hash = "sha256-q/tQ7ShizOoSV1x/ophs/rtlzamwqR30tWLElhMWEPc=";
   };
 
   postPatch = ''
@@ -62,6 +61,7 @@ buildPythonPackage (finalAttrs: {
   pythonRelaxDeps = [
     # Boto3 spec has outstripped the version requirement
     "boto3"
+    "langchain-core"
   ];
 
   optional-dependencies = {

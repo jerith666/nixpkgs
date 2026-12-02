@@ -7,11 +7,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "omniwm";
-  version = "0.6.8";
+  version = "0.8.0";
 
   src = fetchurl {
     url = "https://github.com/OmniNull/OmniWM/releases/download/v${finalAttrs.version}/OmniWM-v${finalAttrs.version}.zip";
-    hash = "sha256-CCOWPIpcO96FT3/dA82MJcRCGkC9b3SETyyPfBaiZ2U=";
+    hash = "sha256-b3+z4hHeOoPncrExgAaAyz0g1MY4gRofAhIP0iXwPMc=";
   };
 
   sourceRoot = "OmniWM.app";
@@ -51,6 +51,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     mainProgram = "OmniWM";
     platforms = [ "aarch64-darwin" ];
     maintainers = with lib.maintainers; [
+      iamppborah
       mmfallacy
       samiser
     ];

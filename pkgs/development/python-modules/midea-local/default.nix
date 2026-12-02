@@ -5,6 +5,7 @@
   setuptools,
   aiofiles,
   aiohttp,
+  anyio,
   colorlog,
   defusedxml,
   ifaddr,
@@ -12,26 +13,33 @@
   platformdirs,
   typing-extensions,
   pytest-asyncio,
+  pytest-cov-stub,
   pytestCheckHook,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "midea-local";
-  version = "11.0.1";
+  version = "15.2.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "midea-lan";
     repo = "midea-local";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-9Yx3i/zZvVqZrlsbLxkWWFAITFnwOAaaiBoFfjaYbKw=";
+    hash = "sha256-4DdprfO+sJeckTEkubfIp2OiM3Qscag4kwGv03L1U1c=";
   };
+
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail "setuptools>=84.2.1" "setuptools"
+  '';
 
   build-system = [ setuptools ];
 
   dependencies = [
     aiofiles
     aiohttp
+    anyio
     colorlog
     defusedxml
     ifaddr
@@ -40,8 +48,14 @@ buildPythonPackage (finalAttrs: {
     typing-extensions
   ];
 
+  pythonRelaxDeps = [
+    "pycryptodome"
+    "platformdirs"
+  ];
+
   nativeCheckInputs = [
     pytest-asyncio
+    pytest-cov-stub
     pytestCheckHook
   ];
 

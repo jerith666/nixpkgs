@@ -16,6 +16,9 @@
   udev,
   webkitgtk_4_1,
   wrapGAppsHook4,
+  sqlite,
+  # rsLXST is an optional, experimental dependency
+  withExperimentalVoice ? true,
 }:
 
 let
@@ -26,41 +29,43 @@ let
   rsReticulum = fetchFromGitHub {
     owner = "ratspeak";
     repo = "rsReticulum";
-    rev = "17e6107aa8fb9a5b0c2cac2f4fe4b68655593bd8";
-    hash = "sha256-0HjeGZ57eiz9z9akc+ESdZLAN+/uR9LyNaMLgYiTPO8=";
+    tag = "ratspeak-v1.0.43";
+    hash = "sha256-9B+Hn1fCoD9lE+Nmc8o2u3X96rgJXMWY/6Sakm6cCnU=";
   };
   rsLXMF = fetchFromGitHub {
     owner = "ratspeak";
     repo = "rsLXMF";
-    rev = "393478019b3a076abc7af5f0d2c7b980b3329550";
-    hash = "sha256-uCoU4HtdRy6sB8vi5BtifKFAy0a7FPuHuuRb1EJTJ2c=";
+    tag = "ratspeak-v1.0.43";
+    hash = "sha256-j7CjS5UUj6nOCZT7yu7tv20u4JTjKcFxEQVg1MTTbeA=";
   };
   rsLXST = fetchFromGitHub {
     owner = "ratspeak";
     repo = "rsLXST";
-    rev = "e3f80815bcf1c1d6af1c07135dfe05b6163d596a";
-    hash = "sha256-921xMNdneOTurUoUR5ImPEB8ztfEQLl9jCZY+s9Cjuo=";
+    tag = "ratspeak-v1.0.43";
+    hash = "sha256-e8+Ary6VpZ/WZJL1si5LqjzQhYD7QNN6o81cOjQCN8g=";
   };
   lrgp-rs = fetchFromGitHub {
     owner = "ratspeak";
     repo = "lrgp-rs";
-    rev = "0b55361ebf91c1caa09d5ed8ab88ac0a6d955de6";
-    hash = "sha256-MZGWGCWLc+suHCD9NFV6m8A4EP4pLfogaqm93pMk/ss=";
+    tag = "ratspeak-v1.0.43";
+    hash = "sha256-9BC58C3PGT/wIUwMti08b457feGkB0BT8WbOOLj0V6Q=";
   };
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ratspeak";
-  version = "1.0.25";
+  version = "1.0.43";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "ratspeak";
     repo = "Ratspeak";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-HJH31dAnmSK85AkX+ufvmo+Nmd9X6xmLO06Lys8kces=";
+    hash = "sha256-JD8cxnh5vYgAZsKroJpy6yRxdAhI/ZI4dB0q4zwQ2N0=";
   };
 
   # The app expects the protocol repos next to its own checkout.
+  # rsLXST must be in tree even when it's disabled for the build. See:
+  # https://docs.ratspeak.org/docs/reference/building-from-source#common-build-problems
   postUnpack = ''
     cp -r ${rsReticulum} rsReticulum
     cp -r ${rsLXMF} rsLXMF
@@ -69,9 +74,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     chmod -R u+w rsReticulum rsLXMF rsLXST lrgp-rs
   '';
 
-  cargoHash = "sha256-XumEJazJux0FFLS6qcruaXdOLsZ9hfn8Q/hA9Ot4RzM=";
+  cargoHash = "sha256-VXduGeMzGvuMLUa/tFk0N+zmbDqh8cwZGs5IAYGHxLQ=";
   cargoRoot = "src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
+  buildNoDefaultFeatures = !withExperimentalVoice;
 
   nativeBuildInputs = [
     cargo-tauri.hook
@@ -80,7 +86,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ wrapGAppsHook4 ];
 
-  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+  buildInputs = [
+    sqlite
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
     alsa-lib
     dbus
     glib-networking
@@ -110,7 +119,21 @@ rustPlatform.buildRustPackage (finalAttrs: {
     description = "Reticulum and LXMF client with messaging, file sharing, voice calls and LoRa support";
     homepage = "https://github.com/ratspeak/Ratspeak";
     changelog = "https://github.com/ratspeak/Ratspeak/releases/tag/${finalAttrs.src.tag}";
-    license = lib.licenses.agpl3Plus;
+    license =
+      with lib.licenses;
+      # https://github.com/ratspeak/Ratspeak/blob/v1.0.43/NOTICE
+      AND (
+        [
+          # Ratspeak, rsReticulum, rsLXMF
+          reticulum
+          # lrgp-rs
+          mit
+        ]
+        # rsLXST is distributed under a non-free license that only allows
+        # unmodified, non-commercial use with Ratspeak.
+        # https://github.com/ratspeak/rsLXST/blob/ratspeak-v1.0.43/LICENSE
+        ++ lib.optional withExperimentalVoice unfreeRedistributable
+      );
     maintainers = with lib.maintainers; [ eldios ];
     platforms = lib.platforms.linux;
     mainProgram = "ratspeak";
