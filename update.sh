@@ -28,7 +28,7 @@ if git merge-base --is-ancestor ${ub} $current; then
     echo;
     echo "already contains the";
     echo "latest ${ub}:";
-    echo "                            $(git log -1 --date=format-local:%c --format='%h @ %ad' origin/nixos-unstable)"
+    echo "                            $(git log -1 --date=format-local:%c --format='%h @ %ad' ${ub})"
     echo;
     exit 0;
 fi;
