@@ -544,7 +544,6 @@ in
   dashy = runTest ./web-apps/dashy.nix;
   davis = runTest ./davis.nix;
   dawarich = runTest ./web-apps/dawarich.nix;
-  db-rest = runTest ./db-rest.nix;
   dconf = runTest ./dconf.nix;
   ddns-updater = runTest ./ddns-updater.nix;
   deconz = runTest ./deconz.nix;
@@ -747,6 +746,10 @@ in
     inherit runTest;
     package = pkgsLinux.garage_2;
   };
+  garage_3 = import ./garage {
+    inherit runTest;
+    package = pkgsLinux.garage_3;
+  };
   garm-incus = runTestOn [ "x86_64-linux" ] ./garm-incus.nix;
   gatus = runTest ./gatus.nix;
   gemstash = import ./gemstash.nix { inherit pkgs runTest; };
@@ -872,7 +875,6 @@ in
   # This test happens to work on x86_64-linux but not on other platforms.
   hibernate = handleTestOn [ "x86_64-linux" ] ./hibernate.nix { };
   hickory-dns = runTest ./hickory-dns.nix;
-  hister = runTest ./hister.nix;
   hitch = runTest ./hitch;
   hledger-web = runTest ./hledger-web.nix;
   hockeypuck = runTest ./hockeypuck.nix;
@@ -931,6 +933,7 @@ in
   iocaine = runTest ./iocaine.nix;
   iodine = runTest ./iodine.nix;
   iosched = runTest ./iosched.nix;
+  ipa = runTest ./ipa.nix;
   ipv6 = runTest ./ipv6.nix;
   irqbalance = runTest ./irqbalance.nix;
   isolate = runTest ./isolate.nix;
@@ -1039,6 +1042,7 @@ in
   lemurs-wayland-script = runTest ./lemurs/lemurs-wayland-script.nix;
   lemurs-xorg = runTest ./lemurs/lemurs-xorg.nix;
   lemurs-xorg-script = runTest ./lemurs/lemurs-xorg-script.nix;
+  liberaforms = runTest ./liberaforms.nix;
   libinput = runTest ./libinput.nix;
   librechat = runTest ./librechat.nix;
   librenms = runTest ./librenms.nix;
@@ -1317,6 +1321,7 @@ in
   nixseparatedebuginfod2 = runTest ./nixseparatedebuginfod2.nix;
   nmtrust = runTest ./nmtrust.nix;
   node-red = runTest ./node-red.nix;
+  nogon = runTest ./nogon.nix;
   nohang = runTest ./nohang.nix;
   nomad = runTest ./nomad.nix;
   nominatim = runTest ./nominatim.nix;
@@ -1798,6 +1803,7 @@ in
     imports = [ ./switch-test.nix ];
     _module.args.part = "user";
   };
+  swraid-stage2 = runTest ./swraid-stage2.nix;
   sx = runTest ./sx.nix;
   sympa = runTest ./sympa.nix;
   syncthing = runTest ./syncthing/main.nix;

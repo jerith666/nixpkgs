@@ -977,6 +977,8 @@ with pkgs;
 
   dehinter = with python3Packages; toPythonApplication dehinter;
 
+  fcitx5-vinput-lite = fcitx5-vinput.override { enableLocalAsr = false; };
+
   gamescope-wsi = callPackage ../by-name/ga/gamescope/package.nix {
     enableExecutable = false;
     enableWsi = true;
@@ -1290,7 +1292,7 @@ with pkgs;
 
   fedora-backgrounds = recurseIntoAttrs (callPackage ../data/misc/fedora-backgrounds { });
 
-  coconut = with python312Packages; toPythonApplication coconut;
+  coconut = with python313Packages; toPythonApplication coconut;
 
   corsair = with python3Packages; toPythonApplication corsair-scan;
 
@@ -1416,6 +1418,8 @@ with pkgs;
   cleanit = with python3Packages; toPythonApplication cleanit;
 
   clickgen = with python3Packages; toPythonApplication clickgen;
+
+  cloudfoundryCliPlugins = recurseIntoAttrs (callPackage ../by-name/cl/cloudfoundry-cli/plugins { });
 
   coloredlogs = with python3Packages; toPythonApplication coloredlogs;
 
@@ -3467,13 +3471,9 @@ with pkgs;
         jdk = jdk25;
         jdkOnBuild = buildPackages.jdk25;
       };
-      jre27_minimal =
-        (callPackage ../development/compilers/openjdk/jre.nix {
+      jre27_minimal = callPackage ../development/compilers/openjdk/jre.nix {
           jdk = jdk27;
           jdkOnBuild = buildPackages.jdk27;
-        }).overrideAttrs
-          {
-            __structuredAttrs = true;
           };
       jre_minimal = callPackage ../development/compilers/openjdk/jre.nix {
         jdkOnBuild = buildPackages.jdk;
@@ -3656,6 +3656,7 @@ with pkgs;
     ocamlformat # latest version
     ocamlformat_0_28_1
     ocamlformat_0_29_0
+    ocamlformat_0_30_0
     ;
 
   inherit (ocamlPackages) odig;
@@ -3740,6 +3741,7 @@ with pkgs;
     cargo-pgrx_0_19_0
     cargo-pgrx_0_19_1
     cargo-pgrx_0_19_4
+    cargo-pgrx_0_20_1
     cargo-pgrx
     ;
 
@@ -4977,6 +4979,7 @@ with pkgs;
     boost190
     boost191
     boost192
+    boost193
     ;
 
   boost = boost191;
@@ -5427,6 +5430,10 @@ with pkgs;
     callPackages ../development/libraries/science/astronomy/indilib/indi-3rdparty.nix { }
   );
 
+  intel-media-driver-free = intel-media-driver.override {
+    enableUnfree = false;
+  };
+
   ios-cross-compile = callPackage ../development/compilers/ios-cross-compile/9.2.nix { };
 
   iso-flags-png-320x240 = iso-flags.overrideAttrs (oldAttrs: {
@@ -5635,15 +5642,6 @@ with pkgs;
   libwpd = callPackage ../development/libraries/libwpd { };
 
   libwpd_08 = callPackage ../development/libraries/libwpd/0.8.nix { };
-
-  libxcrypt = callPackage ../development/libraries/libxcrypt {
-    fetchurl = stdenv.fetchurlBoot;
-    perl = buildPackages.perl.override {
-      enableCrypt = false;
-      fetchurl = stdenv.fetchurlBoot;
-    };
-  };
-  libxcrypt-legacy = libxcrypt.override { enableHashes = "all"; };
 
   libxkbcommon = libxkbcommon_8;
 
@@ -5894,10 +5892,6 @@ with pkgs;
         Groups = "X25519MLKEM768:X25519:P-256:X448:P-521:ffdhe2048:ffdhe3072";
       };
     };
-  };
-
-  openssl_legacy = openssl.override {
-    conf = ../development/libraries/openssl/openssl_legacy.cnf;
   };
 
   inherit (callPackages ../development/libraries/openssl { })
@@ -7900,10 +7894,6 @@ with pkgs;
     extraPoliciesFiles = [
       "${librewolf-bin-unwrapped}/lib/librewolf-bin-${librewolf-bin-unwrapped.version}/distribution/extra-policies.json"
     ];
-  };
-
-  floorp-bin = wrapFirefox floorp-bin-unwrapped {
-    pname = "floorp-bin";
   };
 
   inherit

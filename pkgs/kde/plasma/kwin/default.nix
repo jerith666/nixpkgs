@@ -48,6 +48,9 @@ mkKdeDerivation {
 
     # we can't actually have capabilities in the store but it gets mad
     libcap
+
+    # we need to provide this so it knows our xwayland supports new features
+    xwayland
   ];
   extraBuildInputs = [
     qtquick3d
@@ -66,8 +69,6 @@ mkKdeDerivation {
     pipewire
 
     libxcvt
-    # we need to provide this so it knows our xwayland supports new features
-    xwayland
 
     # and it needs to be in both because cmake is stupid
     libcap
